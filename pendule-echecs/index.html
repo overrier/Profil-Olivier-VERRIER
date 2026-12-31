@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pendule d’échecs</title>
+<meta name="claude:search" content="Pendule d’échecs plein écran pour deux joueurs (chess clock, chess timer). Chacun touche sa moitié de l’écran, blanche ou noire, pour lancer le temps de l’adversaire. Cadences bullet, blitz, rapide et classique, réglage libre, incrément Fischer, délai ou Bronstein, pause, annulation et correction des temps.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pendule d’échecs pour deux joueurs, installable et utilisable hors connexion.">
+<meta name="theme-color" content="#1746c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pendule">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="king" viewBox="0 0 100 130"><path d="M45 3h10v10h10v10H55v11c8 0 13 5 14 11 14-6 27 3 27 18 0 14-10 22-18 32H22C14 85 4 77 4 63c0-15 13-24 27-18 1-6 6-11 14-11V23H35V13h10zM20 101h60v8H20zM12 114h76v13H12z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 20V4M4 8l4-4 4 4M16 4v16m-4-4 4 4 4-4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8.5 6v12M15.5 6v12"/></symbol>
+  <symbol id="i-adjust" viewBox="0 0 24 24"><path d="M12 4v8M8 8h8M8 18h8"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 10l4 4m0-4-4 4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+</svg>
+
+<main id="app">
+  <button class="side black" id="side1" data-side="1">
+    <svg class="king" aria-hidden="true"><use href="#king"/></svg>
+    <span class="who"><b></b><i></i></span><span class="time"></span><span class="note"></span>
+  </button>
+  <div id="bar" role="toolbar" aria-label="Commandes">
+    <button id="undo"></button>
+    <button id="reset" aria-label="Remettre à zéro"><svg><use href="#i-reset"/></svg></button>
+    <button id="play"></button>
+    <button id="adjust" aria-label="Corriger les temps"><svg><use href="#i-adjust"/></svg></button>
+    <button id="sound"></button>
+    <button id="settings" aria-label="Réglages"><svg><use href="#i-set"/></svg></button>
+  </div>
+  <button class="side white" id="side0" data-side="0">
+    <svg class="king" aria-hidden="true"><use href="#king"/></svg>
+    <span class="who"><b></b><i></i></span><span class="time"></span><span class="note"></span>
+  </button>
+</main>
+<p id="live" role="status"></p>
+
+<dialog id="dSettings" aria-labelledby="hSettings">
+  <form id="form">
+    <h1 id="hSettings">Cadence</h1>
+    <div id="presets"></div>
+    <div class="row three">
+      <label>Minutes<input id="min" type="number" inputmode="numeric" min="0" max="600" step="1" required></label>
+      <label>Secondes<input id="sec" type="number" inputmode="numeric" min="0" max="59" step="1" required></label>
+      <label>Bonus (s)<input id="bonus" type="number" inputmode="numeric" min="0" max="300" step="1" required></label>
+    </div>
+    <label>Type de bonus
+      <select id="mode">
+        <option value="fischer">Fischer : ajouté après chaque coup</option>
+        <option value="delay">Délai : attente avant le décompte</option>
+        <option value="bronstein">Bronstein : temps utilisé rendu</option>
+      </select>
+    </label>
+    <label class="check"><input id="handicap" type="checkbox"> Temps différent pour les noirs</label>
+    <div class="row" id="blackTime" hidden>
+      <label>Minutes, noirs<input id="minB" type="number" inputmode="numeric" min="0" max="600" step="1" required></label>
+      <label>Secondes, noirs<input id="secB" type="number" inputmode="numeric" min="0" max="59" step="1" required></label>
+    </div>
+    <div class="row">
+      <label>Nom des blancs<input id="name0" maxlength="18" autocomplete="off" placeholder="Blancs"></label>
+      <label>Nom des noirs<input id="name1" maxlength="18" autocomplete="off" placeholder="Noirs"></label>
+    </div>
+    <p id="error" role="alert"></p>
+    <div class="actions"><button type="button" class="plain" data-close>Annuler</button><button class="main">Nouvelle partie</button></div>
+    <div id="install" hidden><button type="button" class="plain" id="installBtn">Installer l’application</button><p id="installTip"></p></div>
+  </form>
+</dialog>
+
+<dialog id="dAdjust" aria-labelledby="hAdjust">
+  <h1 id="hAdjust">Corriger les temps</h1>
+  <div id="adjusters"></div>
+  <div class="actions"><button class="main" data-close>Terminé</button></div>
+</dialog>
+
+<dialog id="dReset" aria-labelledby="hReset">
+  <h1 id="hReset">Abandonner cette partie ?</h1>
+  <p>Les deux temps reviennent à leur valeur de départ.</p>
+  <div class="actions"><button class="plain" data-close>Continuer la partie</button><button class="main" id="resetYes">Remettre à zéro</button></div>
+</dialog>
+
+<script src="clock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
